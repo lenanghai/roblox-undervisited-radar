@@ -1,29 +1,14 @@
-import json, os
-from math import log
+import json, math, os
 
-for p in os.listdir("/input"):
- rows = [g.values() for g in json.load(open("/input/" + p))["games"]]
- b = sorted(log(sum(d[-5:]) / sum(d[:5])) for *_, d in rows if d[0])
- w = min(.36, b[len(b) // 2])
- o = []
- if w > -.13:
-  for i, *_, v, f, m, t, d in rows:
-   a = d[-t:]
-   n = len(a)
-   if v < 25000 and (t > 5 or max(a) < 1500) and not any(y > max(90, 3.2 * x) for x, y in zip(a, a[1:])):
-    y = [log(x or 1) for x in a]
-    s = sum((2 * k - n + 1) * x for k, x in enumerate(y)) * 6 / (n ** 3 - n) if n > 1 else 0
-    r = min(log((f + 1) / (v + 9)), -2.2)
-    m = min(log(m), 3.25)
-    q = log(100000 - v)
-    u = max(s, 0)
-    z = (
-     1.16 * q - 5.28 - y[-1] - s * (n - 1) - .62 * w - .29 * r - .37 * m + .3 * log(t)
-     if t < 6 else
-     1.92 * q - 5.38 - 1.98 * sum(y) / n - (n + 11.5) * s - .47 * w - .42 * m - u * (6.9 + 3.5 * r + 1.5 * m)
-    )
-    o.append((z, i))
-  o.sort()
-  c = 99 if w > .14 else .3 if w < 0 else .85
-  o = [i for z, i in o[:10] if z < c] or [o[0][1]]
- json.dump(o, open("/output/" + p[:-2] + "out", "w"))
+f, = os.listdir("/input")
+r, s = [], []
+for g in json.load(open("/input/" + f))["games"]:
+    i, *_, v, q, m, t, d = g.values()
+    if d[0]:
+        r.append(sum(d[-4:]) / sum(d[:4]))
+    d = d[-t:]
+    n = len(d)
+    if v < 25000 and t < 61 and all(b < 3 * a + 20 for a, b in zip([525] + d, d)):
+        s.append((-v - 10 * sum((d * 3)[-3:]) * 8 ** ((sum((2 * j - n + 1) * math.log(x + 1) for j, x in enumerate(d)) * 5 + 12) / (n ** 3 / 8 + 27)) * ((q + 5) * m / (v + 99)) ** .25, i))
+p = sorted(r)[len(r) // 2]
+json.dump([i for _, i in sorted(s)[:0 if p < .88 else 2 if p < .99 else 4 if p < 1.15 else 10]], open("/output/" + f[:-2] + "out", "w"))
